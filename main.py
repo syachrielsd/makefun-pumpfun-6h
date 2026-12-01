@@ -14,11 +14,12 @@ Strategy (Amati-Tiru-Modifikasi on the board's convergent concept):
     a rising price sitting near its window high, and much more net inflow in
     the newer half of the window than in the older half. Thresholds are
     deliberately tight so the bot trades ~20-40 mints, not 100+.
-  * Pyramid: the first buy is 0.30 SOL; later buys happen ONLY when real SOL
-    crosses a reserve rung (20 / 40 / 60), while the position is already up
-    20% — so size concentrates on coins that actually climb the ladder, where
-    P(graduation) rises 10% -> 21% -> 46% -> 74%. A coin that stalls never
-    gets more than its initial buy. Total stake per position is 2.0 SOL.
+  * Pyramid: the first buy is 0.30 SOL (capped at 1% of real reserves per
+    order by the harness); size is then built by topping up to 0.30 SOL every
+    time real SOL rises 3 SOL past the last add, while the price stepped up
+    and the position is in profit — so a climber absorbs the full 3.0 SOL
+    stake while it is still cheap, and a coin that stalls never gets more
+    than its initial buy.
   * Fee-aware rung exits (the differentiator): bank half the position at 2x,
     half of what is left at 5x, and let the remainder ride to graduation or
     the trailing stop — no 2.5x cap, so a graduate pays several SOL instead
@@ -55,18 +56,23 @@ BPS = 10_000
 # real SOL), pyramid as the curve proves itself, and let winners run:
 # looser stops, rungs moved out, fade/big-sell only on real dumps.
 WINDOW = 60            # entry lookback, slots
-MIN_NET_SOL = 15.0     # net buy SOL (buys minus sells) over the window
+MIN_NET_SOL = 20.0     # net buy SOL (buys minus sells) over the window
 MIN_BUYS = 25          # buy trades in the window
-MIN_BUYERS = 30        # distinct buying wallets in the window
-MIN_PRICE_UP = 0.08    # price now vs window start, minus 1
+MIN_BUYERS = 35        # distinct buying wallets in the window
+MIN_PRICE_UP = 0.10    # price now vs window start, minus 1
 MAX_PRICE_UP = 2.5     # skip curves that already ran too far in one window
 ACCEL = 1.5            # newer-half net inflow >= ACCEL * older-half net inflow
 NEAR_HIGH = 0.95       # price now >= NEAR_HIGH * window high
 MIN_RQ_SOL = 3.0       # curve real SOL bounds at entry
-MAX_RQ_SOL = 40.0
+MAX_RQ_SOL = 30.0
 MIN_AGE = 30           # slots since CreateEvent before an entry is allowed
-STAKE_SOL = 2.0        # SOL into one position in total
+STAKE_SOL = 3.0        # SOL into one position in total
 INITIAL_SOL = 0.30     # first buy of a position
+ADD_STEP = 0.03        # add only once price is this much above the last buy's
+ADD_IF_UP = 0.10       # add only while position value >= cost * (1 + ADD_IF_UP)
+ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
+ADD_RQ_STEP = 3.0      # add only once real SOL rose this much since the last add
+ADD_CHUNK = 0.30       # most SOL in one pyramid top-up
 ADD_STEP = 0.0         # add only once price is this much above the last buy's
 ADD_IF_UP = 0.2        # add only while position value >= cost * (1 + ADD_IF_UP)
 ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
@@ -78,10 +84,12 @@ RUNG_WINDOW = 60
 RUNG_MIN_NET_SOL = 15.0
 RUNG_MIN_BUYERS = 30
 RUNG_NEAR_HIGH = 0.95
-# Reserve-rung pyramid: adds happen ONLY when real SOL crosses a rung, so
-# size concentrates on coins that actually climb the ladder (P(graduate)
-# rises 10% -> 21% -> 46% -> 74% across the rungs). A coin that stalls
-# never gets more than its initial buy. (rung SOL, SOL to add)
+# Continuous pyramid: adds are NOT tied to fixed reserve rungs. Because one
+# order may be at most 1% of real reserves, size into a climber is built by
+# topping up (up to ADD_CHUNK) every time real SOL rises ADD_RQ_STEP past the
+# last add, while the price stepped up and the position is in profit. A coin
+# that stalls never gets more than its initial buy; a graduate absorbs the
+# full STAKE_SOL while it is still cheap. (ADD_RUNGS kept for reference.)
 ADD_RUNGS = ((20.0, 0.5), (40.0, 0.6), (60.0, 0.6))
 MIN_BUY_SOL = 0.01     # smallest buy worth sending
 BUY_SLIP_BPS = 1500    # slippage on buys; sells always go out at 10000
@@ -114,7 +122,7 @@ TARGET_FILLS = 240
 PACE_SECS = 14_400
 PROBE_SOL = 0.01
 MAX_PROBES = 1
-MAX_MAIN = 4           # most momentum positions open at once
+MAX_MAIN = 3           # most momentum positions open at once
 
 
 class Trade:
@@ -145,9 +153,9 @@ class Held:
     """A held momentum position and its exit state."""
 
     __slots__ = ("opened", "peak_ratio", "peak_slot", "rq_peak", "invested", "exiting", "filled",
-                 "last_add_price", "rung", "next_rung")
+                 "last_add_price", "last_add_rq", "rung", "next_rung")
 
-    def __init__(self, opened, invested, last_add_price):
+    def __init__(self, opened, invested, last_add_price, last_add_rq=0.0):
         self.opened = opened
         self.peak_ratio = 0.0      # best value/cost ratio seen
         self.peak_slot = opened    # slot the peak ratio last improved
@@ -156,6 +164,7 @@ class Held:
         self.exiting = False
         self.filled = False        # some buy of this position filled
         self.last_add_price = last_add_price
+        self.last_add_rq = last_add_rq
         self.rung = 0              # next rung exit index into RUNGS
         self.next_rung = 0         # next reserve-rung add index into ADD_RUNGS
 
@@ -475,14 +484,13 @@ class Bot:
                     continue
                 want = min(INITIAL_SOL, STAKE_SOL)
             else:
-                # Reserve-rung pyramid: add ONLY when real SOL crosses the next
-                # rung, while the position is not underwater and the price
-                # stepped up from the last add. A stalled coin gets no more size.
+                # Continuous pyramid top-up: add while the curve keeps
+                # climbing (real SOL up ADD_RQ_STEP since the last add, price
+                # stepped up, position in profit, flow still positive).
+                # A stalled coin gets no more size.
                 if h.exiting or not h.filled or h.invested >= STAKE_SOL - MIN_BUY_SOL:
                     continue
-                if h.next_rung >= len(ADD_RUNGS):
-                    continue
-                if rq_sol < ADD_RUNGS[h.next_rung][0]:
+                if rq_sol < h.last_add_rq + ADD_RQ_STEP:
                     continue
                 pos = state.positions.get(mint)
                 if pos is None:
@@ -497,7 +505,7 @@ class Bot:
                     continue
                 if net_flow(t.trades, now, WINDOW) < ADD_NET_SOL:
                     continue
-                want = min(ADD_RUNGS[h.next_rung][1], STAKE_SOL - h.invested)
+                want = min(ADD_CHUNK, STAKE_SOL - h.invested)
             cap_sol = state.max_buy_lamports(mint) / LAMPORTS
             amount = min(cap_sol, want, MAX_EXPOSURE_SOL - exposure)
             if amount > free - tx / LAMPORTS:
@@ -510,13 +518,14 @@ class Bot:
             free -= amount + tx / LAMPORTS
             exposure += amount
             if h is None:
-                self.held[mint] = Held(now, amount, price)
+                self.held[mint] = Held(now, amount, price, rq_sol)
                 t.entries += 1
                 slots_left -= 1
                 main_left -= 1
             else:
                 h.invested += amount
                 h.last_add_price = price
+                h.last_add_rq = rq_sol
                 h.next_rung += 1
 
         # --- Guardrail pacing: open a probe when fills or coins lag the pace. ---
