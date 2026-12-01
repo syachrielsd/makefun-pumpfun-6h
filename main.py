@@ -74,7 +74,7 @@ ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
 ADD_RQ_STEP = 2.0      # add only once real SOL rose this much since the last add
 ADD_CHUNK = 0.50       # most SOL in one pyramid top-up
 ADD_STEP = 0.0         # add only once price is this much above the last buy's
-ADD_IF_UP = 0.5        # add only while position value >= cost * (1 + ADD_IF_UP)
+ADD_IF_UP = 0.2        # add only while position value >= cost * (1 + ADD_IF_UP)
 ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
 # Second entry path: the reserve-rung crossing. A coin whose real SOL crosses
 # 10 for the first time with sustained 60-slot inflow and its price near the
@@ -101,7 +101,7 @@ FADE_NET_SOL = 1e9     # fade exit OFF: normal pullbacks are noise
 BIG_SELL_SOL = 1e9     # big-sell exit OFF: single dumps are untradeable anyway
 MAX_HOLD = 5000        # exit after this many slots held
 HOLD_IF_UP = 0.05      # the time limit does not apply while up at least this
-STALL_SLOTS = 900       # stall exit: underwater and no new peak for this long
+STALL_SLOTS = 300       # stall exit: underwater and no new peak for this long
 COOLDOWN = 150         # slots to wait after an exit before re-buying a curve
 MAX_ENTRIES = 2        # most entries per curve over the run
 RIDE_RQ_SOL = 60.0     # hold on (no fade/trail/big-sell exit) past this real SOL
