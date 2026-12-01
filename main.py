@@ -56,15 +56,15 @@ BPS = 10_000
 # real SOL), pyramid as the curve proves itself, and let winners run:
 # looser stops, rungs moved out, fade/big-sell only on real dumps.
 WINDOW = 60            # entry lookback, slots
-MIN_NET_SOL = 15.0     # net buy SOL (buys minus sells) over the window
+MIN_NET_SOL = 18.0     # net buy SOL (buys minus sells) over the window
 MIN_BUYS = 25          # buy trades in the window
-MIN_BUYERS = 25        # distinct buying wallets in the window
-MIN_PRICE_UP = 0.08    # price now vs window start, minus 1
+MIN_BUYERS = 30        # distinct buying wallets in the window
+MIN_PRICE_UP = 0.10    # price now vs window start, minus 1
 MAX_PRICE_UP = 2.5     # skip curves that already ran too far in one window
 ACCEL = 1.5            # newer-half net inflow >= ACCEL * older-half net inflow
 NEAR_HIGH = 0.95       # price now >= NEAR_HIGH * window high
 MIN_RQ_SOL = 3.0       # curve real SOL bounds at entry
-MAX_RQ_SOL = 35.0
+MAX_RQ_SOL = 30.0
 MIN_AGE = 30           # slots since CreateEvent before an entry is allowed
 STAKE_SOL = 4.0        # SOL into one position in total
 INITIAL_SOL = 0.30     # first buy of a position
