@@ -61,8 +61,8 @@ MIN_BUYS = 25          # buy trades in the window
 MIN_BUYERS = 30        # distinct buying wallets in the window
 MIN_PRICE_UP = 0.10    # price now vs window start, minus 1
 MAX_PRICE_UP = 2.5     # skip curves that already ran too far in one window
-ACCEL = 1.5            # newer-half net inflow >= ACCEL * older-half net inflow
-NEAR_HIGH = 0.95       # price now >= NEAR_HIGH * window high
+ACCEL = 1.0            # newer-half net inflow >= ACCEL * older-half net inflow
+NEAR_HIGH = 0.90       # price now >= NEAR_HIGH * window high
 MIN_RQ_SOL = 3.0       # curve real SOL bounds at entry
 MAX_RQ_SOL = 30.0
 MIN_AGE = 30           # slots since CreateEvent before an entry is allowed
