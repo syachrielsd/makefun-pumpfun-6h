@@ -56,23 +56,23 @@ BPS = 10_000
 # real SOL), pyramid as the curve proves itself, and let winners run:
 # looser stops, rungs moved out, fade/big-sell only on real dumps.
 WINDOW = 60            # entry lookback, slots
-MIN_NET_SOL = 18.0     # net buy SOL (buys minus sells) over the window
+MIN_NET_SOL = 15.0     # net buy SOL (buys minus sells) over the window
 MIN_BUYS = 25          # buy trades in the window
-MIN_BUYERS = 30        # distinct buying wallets in the window
-MIN_PRICE_UP = 0.10    # price now vs window start, minus 1
+MIN_BUYERS = 25        # distinct buying wallets in the window
+MIN_PRICE_UP = 0.08    # price now vs window start, minus 1
 MAX_PRICE_UP = 2.5     # skip curves that already ran too far in one window
 ACCEL = 1.5            # newer-half net inflow >= ACCEL * older-half net inflow
 NEAR_HIGH = 0.95       # price now >= NEAR_HIGH * window high
 MIN_RQ_SOL = 3.0       # curve real SOL bounds at entry
-MAX_RQ_SOL = 30.0
+MAX_RQ_SOL = 35.0
 MIN_AGE = 30           # slots since CreateEvent before an entry is allowed
-STAKE_SOL = 3.0        # SOL into one position in total
+STAKE_SOL = 4.0        # SOL into one position in total
 INITIAL_SOL = 0.30     # first buy of a position
-ADD_STEP = 0.03        # add only once price is this much above the last buy's
-ADD_IF_UP = 0.10       # add only while position value >= cost * (1 + ADD_IF_UP)
+ADD_STEP = 0.015       # add only once price is this much above the last buy's
+ADD_IF_UP = 0.05       # add only while position value >= cost * (1 + ADD_IF_UP)
 ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
-ADD_RQ_STEP = 3.0      # add only once real SOL rose this much since the last add
-ADD_CHUNK = 0.30       # most SOL in one pyramid top-up
+ADD_RQ_STEP = 2.0      # add only once real SOL rose this much since the last add
+ADD_CHUNK = 0.50       # most SOL in one pyramid top-up
 ADD_STEP = 0.0         # add only once price is this much above the last buy's
 ADD_IF_UP = 0.2        # add only while position value >= cost * (1 + ADD_IF_UP)
 ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
@@ -105,7 +105,7 @@ STALL_SLOTS = 900       # stall exit: underwater and no new peak for this long
 COOLDOWN = 150         # slots to wait after an exit before re-buying a curve
 MAX_ENTRIES = 2        # most entries per curve over the run
 RIDE_RQ_SOL = 60.0     # hold on (no fade/trail/big-sell exit) past this real SOL
-MAX_EXPOSURE_SOL = 9.0  # most SOL at cost across all positions at once
+MAX_EXPOSURE_SOL = 9.5  # most SOL at cost across all positions at once
 # Fee-aware rung exits: bank a quarter of the position at 2x, a quarter of
 # what is left at 5x, and let the rest ride to graduation / trailing stop.
 # The big money is the 10x+ ride; selling half at 2x caps it.
