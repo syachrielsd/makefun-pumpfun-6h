@@ -56,9 +56,9 @@ BPS = 10_000
 # real SOL), pyramid as the curve proves itself, and let winners run:
 # looser stops, rungs moved out, fade/big-sell only on real dumps.
 WINDOW = 60            # entry lookback, slots
-MIN_NET_SOL = 20.0     # net buy SOL (buys minus sells) over the window
+MIN_NET_SOL = 18.0     # net buy SOL (buys minus sells) over the window
 MIN_BUYS = 25          # buy trades in the window
-MIN_BUYERS = 35        # distinct buying wallets in the window
+MIN_BUYERS = 30        # distinct buying wallets in the window
 MIN_PRICE_UP = 0.10    # price now vs window start, minus 1
 MAX_PRICE_UP = 2.5     # skip curves that already ran too far in one window
 ACCEL = 1.5            # newer-half net inflow >= ACCEL * older-half net inflow
@@ -94,8 +94,8 @@ ADD_RUNGS = ((20.0, 0.5), (40.0, 0.6), (60.0, 0.6))
 MIN_BUY_SOL = 0.01     # smallest buy worth sending
 BUY_SLIP_BPS = 1500    # slippage on buys; sells always go out at 10000
 STOP_LOSS = 0.30       # sell whole position when value < cost * (1 - STOP_LOSS)
-TRAIL = 0.60           # trailing stop from the position's best close value
-TRAIL_ARM = 0.30       # trailing stop arms once value >= cost * (1 + TRAIL_ARM)
+TRAIL = 0.70           # trailing stop from the position's best close value
+TRAIL_ARM = 0.50       # trailing stop arms once value >= cost * (1 + TRAIL_ARM)
 FADE_WINDOW = 15       # exit when net SOL over this window falls below -FADE_NET_SOL
 FADE_NET_SOL = 1e9     # fade exit OFF: normal pullbacks are noise
 BIG_SELL_SOL = 1e9     # big-sell exit OFF: single dumps are untradeable anyway
@@ -106,9 +106,10 @@ COOLDOWN = 150         # slots to wait after an exit before re-buying a curve
 MAX_ENTRIES = 2        # most entries per curve over the run
 RIDE_RQ_SOL = 60.0     # hold on (no fade/trail/big-sell exit) past this real SOL
 MAX_EXPOSURE_SOL = 9.0  # most SOL at cost across all positions at once
-# Fee-aware rung exits: bank half the stake back at 2x, half of what is left
-# at 5x; the remainder rides to graduation / trailing stop (no 2.5x cap).
-RUNGS = ((2.0, 0.5), (5.0, 0.5), (1e9, 1.0))
+# Fee-aware rung exits: bank a quarter of the position at 2x, a quarter of
+# what is left at 5x, and let the rest ride to graduation / trailing stop.
+# The big money is the 10x+ ride; selling half at 2x caps it.
+RUNGS = ((2.0, 0.25), (5.0, 0.25), (1e9, 1.0))
 # Drawdown governor: REMOVED (v6). The v4 peak-relative halt and the v5 hard
 # floor both deadlock: once halted with no open positions, equity can never
 # recover (there is nothing left to gain on), so the halt latches for the rest
@@ -122,7 +123,7 @@ TARGET_FILLS = 240
 PACE_SECS = 14_400
 PROBE_SOL = 0.01
 MAX_PROBES = 1
-MAX_MAIN = 3           # most momentum positions open at once
+MAX_MAIN = 5           # most momentum positions open at once
 
 
 class Trade:
