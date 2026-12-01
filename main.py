@@ -61,8 +61,8 @@ MIN_BUYS = 25          # buy trades in the window
 MIN_BUYERS = 30        # distinct buying wallets in the window
 MIN_PRICE_UP = 0.10    # price now vs window start, minus 1
 MAX_PRICE_UP = 2.5     # skip curves that already ran too far in one window
-ACCEL = 1.0            # newer-half net inflow >= ACCEL * older-half net inflow
-NEAR_HIGH = 0.90       # price now >= NEAR_HIGH * window high
+ACCEL = 1.5            # newer-half net inflow >= ACCEL * older-half net inflow
+NEAR_HIGH = 0.95       # price now >= NEAR_HIGH * window high
 MIN_RQ_SOL = 3.0       # curve real SOL bounds at entry
 MAX_RQ_SOL = 30.0
 MIN_AGE = 30           # slots since CreateEvent before an entry is allowed
@@ -93,7 +93,7 @@ RUNG_NEAR_HIGH = 0.95
 ADD_RUNGS = ((20.0, 0.5), (40.0, 0.6), (60.0, 0.6))
 MIN_BUY_SOL = 0.01     # smallest buy worth sending
 BUY_SLIP_BPS = 1500    # slippage on buys; sells always go out at 10000
-STOP_LOSS = 0.30       # sell whole position when value < cost * (1 - STOP_LOSS)
+STOP_LOSS = 0.15       # sell whole position when value < cost * (1 - STOP_LOSS)
 TRAIL = 0.70           # trailing stop from the position's best close value
 TRAIL_ARM = 0.50       # trailing stop arms once value >= cost * (1 + TRAIL_ARM)
 FADE_WINDOW = 15       # exit when net SOL over this window falls below -FADE_NET_SOL
