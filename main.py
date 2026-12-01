@@ -9,20 +9,20 @@ stream.
 
 Strategy (Amati-Tiru-Modifikasi on the board's convergent concept):
   * Entry: a curve becomes a buy once it is mature (min_age slots since its
-    CreateEvent) and its recent tape shows accelerating organic buy pressure:
-    net SOL flowing in over the window, several distinct buyers, a rising
-    price sitting near its window high, and more net inflow in the newer half
-    of the window than in the older half.
-  * Pyramid: the first buy is small (0.05 SOL); later buys happen ONLY when
-    real SOL crosses a reserve rung (20 / 40 / 60), while the position is
-    already up 20% — so size concentrates on coins that actually climb the
-    ladder, where P(graduation) rises 10% -> 21% -> 46% -> 74%. A coin that
-    stalls never gets more than its initial buy.
-  * Fee-aware rung exits (the differentiator): bank part of a winner at
-    +50% (sell 40%), +100% (sell half of what is left), +200% (sell all of
-    what is left) instead of holding the whole position to a single trailing
-    stop, so a round trip that reverses still keeps its profit after the
-    125 bps curve fee + 105,000 lamport tx fee on every leg.
+    CreateEvent) and its recent tape shows strong accelerating organic buy
+    pressure: high net SOL flowing in over the window, many distinct buyers,
+    a rising price sitting near its window high, and much more net inflow in
+    the newer half of the window than in the older half. Thresholds are
+    deliberately tight so the bot trades ~20-40 mints, not 100+.
+  * Pyramid: the first buy is 0.30 SOL; later buys happen ONLY when real SOL
+    crosses a reserve rung (20 / 40 / 60), while the position is already up
+    20% — so size concentrates on coins that actually climb the ladder, where
+    P(graduation) rises 10% -> 21% -> 46% -> 74%. A coin that stalls never
+    gets more than its initial buy. Total stake per position is 2.0 SOL.
+  * Fee-aware rung exits (the differentiator): bank half the position at 2x,
+    half of what is left at 5x, and let the remainder ride to graduation or
+    the trailing stop — no 2.5x cap, so a graduate pays several SOL instead
+    of ~0.5 SOL.
   * No entry halt: an earlier drawdown governor (peak-relative, then a hard
     floor) deadlocked — once halted with no open positions, equity could never
     recover, so it sat in cash while every organic graduate ran past. Risk is
@@ -55,18 +55,18 @@ BPS = 10_000
 # real SOL), pyramid as the curve proves itself, and let winners run:
 # looser stops, rungs moved out, fade/big-sell only on real dumps.
 WINDOW = 60            # entry lookback, slots
-MIN_NET_SOL = 10.0     # net buy SOL (buys minus sells) over the window
-MIN_BUYS = 20          # buy trades in the window
-MIN_BUYERS = 20        # distinct buying wallets in the window
-MIN_PRICE_UP = 0.03    # price now vs window start, minus 1
+MIN_NET_SOL = 15.0     # net buy SOL (buys minus sells) over the window
+MIN_BUYS = 25          # buy trades in the window
+MIN_BUYERS = 30        # distinct buying wallets in the window
+MIN_PRICE_UP = 0.08    # price now vs window start, minus 1
 MAX_PRICE_UP = 2.5     # skip curves that already ran too far in one window
-ACCEL = 1.0            # newer-half net inflow >= ACCEL * older-half net inflow
-NEAR_HIGH = 0.90       # price now >= NEAR_HIGH * window high
-MIN_RQ_SOL = 5.0       # curve real SOL bounds at entry
-MAX_RQ_SOL = 60.0
+ACCEL = 1.5            # newer-half net inflow >= ACCEL * older-half net inflow
+NEAR_HIGH = 0.95       # price now >= NEAR_HIGH * window high
+MIN_RQ_SOL = 3.0       # curve real SOL bounds at entry
+MAX_RQ_SOL = 40.0
 MIN_AGE = 30           # slots since CreateEvent before an entry is allowed
-STAKE_SOL = 0.7        # SOL into one position in total
-INITIAL_SOL = 0.05     # first buy of a position
+STAKE_SOL = 2.0        # SOL into one position in total
+INITIAL_SOL = 0.30     # first buy of a position
 ADD_STEP = 0.0         # add only once price is this much above the last buy's
 ADD_IF_UP = 0.2        # add only while position value >= cost * (1 + ADD_IF_UP)
 ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
@@ -75,31 +75,32 @@ ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
 # 60-slot high is a proven runner even when the 20-slot spike already passed.
 RUNG_RQ_SOL = 20.0
 RUNG_WINDOW = 60
-RUNG_MIN_NET_SOL = 10.0
-RUNG_MIN_BUYERS = 20
-RUNG_NEAR_HIGH = 0.90
+RUNG_MIN_NET_SOL = 15.0
+RUNG_MIN_BUYERS = 30
+RUNG_NEAR_HIGH = 0.95
 # Reserve-rung pyramid: adds happen ONLY when real SOL crosses a rung, so
 # size concentrates on coins that actually climb the ladder (P(graduate)
 # rises 10% -> 21% -> 46% -> 74% across the rungs). A coin that stalls
 # never gets more than its initial buy. (rung SOL, SOL to add)
-ADD_RUNGS = ((20.0, 0.15), (40.0, 0.20), (60.0, 0.25))
+ADD_RUNGS = ((20.0, 0.5), (40.0, 0.6), (60.0, 0.6))
 MIN_BUY_SOL = 0.01     # smallest buy worth sending
 BUY_SLIP_BPS = 1500    # slippage on buys; sells always go out at 10000
-STOP_LOSS = 0.25       # sell whole position when value < cost * (1 - STOP_LOSS)
-TRAIL = 0.40           # trailing stop from the position's best close value
-TRAIL_ARM = 0.15       # trailing stop arms once value >= cost * (1 + TRAIL_ARM)
+STOP_LOSS = 0.30       # sell whole position when value < cost * (1 - STOP_LOSS)
+TRAIL = 0.60           # trailing stop from the position's best close value
+TRAIL_ARM = 0.30       # trailing stop arms once value >= cost * (1 + TRAIL_ARM)
 FADE_WINDOW = 15       # exit when net SOL over this window falls below -FADE_NET_SOL
 FADE_NET_SOL = 1e9     # fade exit OFF: normal pullbacks are noise
 BIG_SELL_SOL = 1e9     # big-sell exit OFF: single dumps are untradeable anyway
 MAX_HOLD = 5000        # exit after this many slots held
 HOLD_IF_UP = 0.05      # the time limit does not apply while up at least this
-STALL_SLOTS = 10 ** 9   # stall exit OFF: graduates stall for hundreds of slots mid-run
+STALL_SLOTS = 900       # stall exit: underwater and no new peak for this long
 COOLDOWN = 150         # slots to wait after an exit before re-buying a curve
 MAX_ENTRIES = 2        # most entries per curve over the run
 RIDE_RQ_SOL = 60.0     # hold on (no fade/trail/big-sell exit) past this real SOL
-MAX_EXPOSURE_SOL = 3.5  # most SOL at cost across all positions at once
-# Fee-aware rung exits: (value/cost threshold, fraction of tokens to sell).
-RUNGS = ((1.3, 0.5), (1.6, 0.5), (2.5, 1.0))
+MAX_EXPOSURE_SOL = 9.0  # most SOL at cost across all positions at once
+# Fee-aware rung exits: bank half the stake back at 2x, half of what is left
+# at 5x; the remainder rides to graduation / trailing stop (no 2.5x cap).
+RUNGS = ((2.0, 0.5), (5.0, 0.5), (1e9, 1.0))
 # Drawdown governor: REMOVED (v6). The v4 peak-relative halt and the v5 hard
 # floor both deadlock: once halted with no open positions, equity can never
 # recover (there is nothing left to gain on), so the halt latches for the rest
@@ -113,7 +114,7 @@ TARGET_FILLS = 240
 PACE_SECS = 14_400
 PROBE_SOL = 0.01
 MAX_PROBES = 1
-MAX_MAIN = 5           # most momentum positions open at once
+MAX_MAIN = 4           # most momentum positions open at once
 
 
 class Trade:
