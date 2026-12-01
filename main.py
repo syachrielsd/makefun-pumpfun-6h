@@ -74,7 +74,7 @@ ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
 ADD_RQ_STEP = 2.0      # add only once real SOL rose this much since the last add
 ADD_CHUNK = 0.50       # most SOL in one pyramid top-up
 ADD_STEP = 0.0         # add only once price is this much above the last buy's
-ADD_IF_UP = 0.2        # add only while position value >= cost * (1 + ADD_IF_UP)
+ADD_IF_UP = 0.5        # add only while position value >= cost * (1 + ADD_IF_UP)
 ADD_NET_SOL = 0.0      # add only while net SOL over the entry window >= this
 # Second entry path: the reserve-rung crossing. A coin whose real SOL crosses
 # 10 for the first time with sustained 60-slot inflow and its price near the
@@ -93,7 +93,7 @@ RUNG_NEAR_HIGH = 0.95
 ADD_RUNGS = ((20.0, 0.5), (40.0, 0.6), (60.0, 0.6))
 MIN_BUY_SOL = 0.01     # smallest buy worth sending
 BUY_SLIP_BPS = 1500    # slippage on buys; sells always go out at 10000
-STOP_LOSS = 0.10       # sell whole position when value < cost * (1 - STOP_LOSS)
+STOP_LOSS = 0.15       # sell whole position when value < cost * (1 - STOP_LOSS)
 TRAIL = 0.70           # trailing stop from the position's best close value
 TRAIL_ARM = 0.50       # trailing stop arms once value >= cost * (1 + TRAIL_ARM)
 FADE_WINDOW = 15       # exit when net SOL over this window falls below -FADE_NET_SOL
